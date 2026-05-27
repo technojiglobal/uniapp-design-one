@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PharmaLink — One Platform, Five Segments</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   GLOBAL TOKENS
+═══════════════════════════════════════════ */
+:root{
+  --ink:#0A0D14; --ink2:#141824; --ink3:#1C2538;
+  /* segment colors */
+  --s1:#F59E0B;   --s1l:#FEF3C7; --s1d:#92400E;   /* Consumer - Amber */
+  --s2:#3B82F6;   --s2l:#DBEAFE; --s2d:#1E40AF;   /* B2B - Blue */
+  --s3:#8B5CF6;   --s3l:#EDE9FF; --s3d:#5B21B6;   /* Service - Purple */
+  --s4:#10B981;   --s4l:#D1FAE5; --s4d:#065F46;   /* Enterprise - Green */
+  --s5:#F43F5E;   --s5l:#FEE8EC; --s5d:#BE123C;   /* Peer - Rose */
+  /* neutral */
+  --bg:#F0F4FA; --card:#FFF; --border:#E4E8F0;
+  --text:#0A0D14; --text2:#4B5568; --text3:#9CA3AF;
+  --shadow:0 2px 16px rgba(10,13,20,.07);
+  --shadow2:0 4px 28px rgba(10,13,20,.13);
+  --r:14px; --r2:10px;
+  /* active segment (set by JS) */
+  --acc:#3B82F6; --accl:#DBEAFE; --accd:#1E40AF;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:#0A0D14;display:flex;justify-content:center;align-items:center;min-height:100vh}
+
+/* ═══════════════════════════════════════════
+   PHONE SHELL
+═══════════════════════════════════════════ */
+.shell{width:393px;height:852px;background:#0A0D14;border-radius:52px;padding:12px;
+  box-shadow:0 40px 100px rgba(0,0,0,.7),inset 0 0 0 1.5px #22273a;position:relative}
+.screen-wrap{width:100%;height:100%;background:var(--bg);border-radius:42px;overflow:hidden;position:relative}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:128px;height:34px;background:#0A0D14;border-radius:0 0 22px 22px;z-index:200}
+
+/* ═══════════════════════════════════════════
+   SCREEN ENGINE
+═══════════════════════════════════════════ */
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;
+  animation:sIn .22s cubic-bezier(.4,0,.2,1)}
+.scr.on{display:flex}
+.scr.back{animation:sBack .22s cubic-bezier(.4,0,.2,1)}
+@keyframes sIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes sBack{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+
+/* status bar */
+.sbar{height:48px;min-height:48px;display:flex;align-items:flex-end;
+  justify-content:space-between;padding:0 24px 8px;font-size:11px;font-weight:600;z-index:10;position:relative}
+.sbar-dark{background:var(--ink);color:#fff}
+.sbar-white{background:#fff;color:var(--ink)}
+.sbar-acc{color:#fff}
+.st{font-family:'DM Mono',monospace}
+
+/* scroll area */
+.cnt{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.cnt::-webkit-scrollbar{display:none}
+
+/* bottom nav */
+.bnav{height:66px;min-height:66px;background:#fff;border-top:1px solid var(--border);
+  display:flex;align-items:center;padding-bottom:4px}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:10px;font-weight:700;color:var(--text3);cursor:pointer;padding:6px 2px;transition:color .15s}
+.bn.on{color:var(--acc)}
+.bnic{font-size:21px;position:relative}
+.bnpip{position:absolute;top:-2px;right:-4px;width:8px;height:8px;
+  background:var(--s5);border-radius:50%;border:2px solid #fff}
+
+/* ═══════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════ */
+.card{background:#fff;border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:13px 20px;border-radius:var(--r2);font-family:'DM Sans',sans-serif;
+  font-size:15px;font-weight:700;cursor:pointer;border:none;width:100%;
+  transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-acc{background:var(--acc);color:#fff}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ghost{background:transparent;border:2px solid var(--border);color:var(--text2)}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:9px;width:auto}
+.btn-rose{background:var(--s5);color:#fff}
+.btn-green{background:var(--s4);color:#fff}
+.inp{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r2);
+  padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);outline:none;
+  transition:border-color .2s;margin-bottom:12px}
+.inp:focus{border-color:var(--acc)}
+.inp-dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff}
+.inp-dark::placeholder{color:rgba(255,255,255,.35)}
+.tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.status{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.s-ok{background:#D1FAE5;color:#065F46}
+.s-warn{background:#FEF3C7;color:#92400E}
+.s-pend{background:#DBEAFE;color:#1E40AF}
+.s-red{background:#FEE8EC;color:#BE123C}
+.div{height:1px;background:var(--border);margin:12px 0}
+.sec{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px}
+.row{display:flex;align-items:center}
+.rsb{display:flex;align-items:center;justify-content:space-between}
+.f1{flex:1}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}
+.bold{font-weight:700}.t2{color:var(--text2)}.t3{color:var(--text3)}
+.tsm{font-size:13px}.txs{font-size:11px}.mono{font-family:'DM Mono',monospace}
+.p16{padding:16px}.px16{padding:0 16px}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* generic header */
+.ghdr{padding:52px 20px 20px;position:relative;overflow:hidden}
+.ghdr-dark{background:var(--ink);color:#fff}
+.ghdr h2{font-family:'Syne',sans-serif;font-size:21px;font-weight:800}
+.ghdr p{font-size:13px;opacity:.6;margin-top:3px}
+.back{position:absolute;top:52px;left:16px;width:36px;height:36px;
+  background:rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;font-size:18px;color:inherit;border:none}
+.hpad{padding-left:48px}
+
+/* pill row */
+.pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.pills::-webkit-scrollbar{display:none}
+.pill{padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);
+  font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;white-space:nowrap;
+  background:#fff;flex-shrink:0;transition:all .18s}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* qty control */
+.qc{display:flex;align-items:center;background:var(--bg);border-radius:8px;overflow:hidden}
+.qb{width:32px;height:32px;border:none;background:transparent;font-size:18px;font-weight:700;
+  color:var(--acc);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.qv{width:36px;text-align:center;font-size:14px;font-weight:700;font-family:'DM Mono',monospace}
+
+/* stock bar */
+.stkbar{height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:6px}
+.stkfill{height:100%;border-radius:4px}
+.stk-ok{background:var(--s4)}.stk-med{background:var(--s1)}.stk-low{background:var(--s5)}
+
+/* bar chart */
+.bchart{display:flex;align-items:flex-end;gap:6px;height:80px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bb{width:100%;border-radius:4px 4px 0 0;min-height:4px;cursor:pointer;transition:opacity .15s}
+.bb:hover{opacity:.75}
+.bl{font-size:10px;color:var(--text3)}
+
+/* track step */
+.tstep{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.tstep:last-child{border-bottom:none}
+.tdot{width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:2px}
+.tdone{background:var(--s4)}.tcur{background:var(--acc);box-shadow:0 0 0 4px rgba(0,0,0,.1)}
+.tpend{background:var(--border)}
+
+/* toast */
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--ink);color:#fff;padding:10px 20px;border-radius:24px;
+  font-size:13px;font-weight:600;z-index:999;transition:transform .25s;
+  white-space:nowrap;box-shadow:var(--shadow2)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* segment accent helpers — JS sets CSS vars */
+.acc-bg{background:var(--acc)!important}
+.acc-text{color:var(--acc)!important}
+.accl-bg{background:var(--accl)!important}
+
+/* ═══════════════════════════════════════════
+   SCREEN: SPLASH
+═══════════════════════════════════════════ */
+#splash{background:var(--ink);justify-content:center;align-items:center}
+.splash-mesh{position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 20%,rgba(59,130,246,.25) 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 75%,rgba(139,92,246,.2) 0%,transparent 55%),
+             radial-gradient(ellipse at 50% 50%,rgba(16,185,129,.1) 0%,transparent 60%)}
+.splash-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 28px;width:100%}
+.splash-logo{width:84px;height:84px;background:linear-gradient(135deg,#3B82F6,#8B5CF6);
+  border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:40px;
+  box-shadow:0 16px 48px rgba(59,130,246,.4);margin-bottom:16px}
+.splash-name{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.splash-tag{font-size:14px;color:rgba(255,255,255,.45);text-align:center;margin-bottom:24px}
+.seg-pills-wrap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:28px}
+.seg-pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;opacity:.6}
+.seg-pill-s1{background:var(--s1l);color:var(--s1d)}
+.seg-pill-s2{background:var(--s2l);color:var(--s2d)}
+.seg-pill-s3{background:var(--s3l);color:var(--s3d)}
+.seg-pill-s4{background:var(--s4l);color:var(--s4d)}
+.seg-pill-s5{background:var(--s5l);color:var(--s5d)}
+
+/* ═══════════════════════════════════════════
+   SCREEN: LOGIN (OTP)
+═══════════════════════════════════════════ */
+#login{background:var(--ink)}
+.login-mesh{position:absolute;inset:0}
+.login-inner{position:relative;flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:32px 28px;gap:6px}
+.login-logo{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;
+  justify-content:center;font-size:28px;margin-bottom:12px;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.login-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:#fff;text-align:center}
+.login-sub{font-size:13px;color:rgba(255,255,255,.45);text-align:center;margin-bottom:20px}
+.otp-row{display:flex;gap:10px;margin-bottom:16px;width:100%}
+.otp-box{flex:1;height:54px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);
+  border-radius:12px;text-align:center;font-size:22px;font-weight:800;color:#fff;
+  font-family:'DM Mono',monospace;outline:none}
+.otp-box:focus{border-color:var(--acc)}
+.ph-row{display:flex;gap:8px;margin-bottom:12px;width:100%}
+.cc{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;
+  padding:14px 12px;color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   SCREEN: ROLE SELECTOR
+═══════════════════════════════════════════ */
+#rolesel{background:var(--ink)}
+.role-mesh{position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(59,130,246,.15) 0%,transparent 60%)}
+.role-inner{position:relative;flex:1;display:flex;flex-direction:column;padding:52px 24px 24px;gap:12px}
+.role-heading{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:4px}
+.role-sub{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:20px}
+.role-card{
+  border-radius:var(--r);padding:18px 16px;display:flex;align-items:center;gap:14px;
+  cursor:pointer;border:2px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);
+  transition:all .2s;
+}
+.role-card:hover,.role-card:active{transform:scale(.98)}
+.role-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.role-name{font-size:15px;font-weight:800;color:#fff}
+.role-desc{font-size:12px;color:rgba(255,255,255,.45);margin-top:2px}
+.role-arrow{margin-left:auto;font-size:18px;color:rgba(255,255,255,.3)}
+.role-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:4px;display:inline-flex}
+
+/* ═══════════════════════════════════════════
+   ── SEGMENT 1: CONSUMER DELIVERY ──
+═══════════════════════════════════════════ */
+.s1-hdr{background:linear-gradient(135deg,#F59E0B,#D97706);padding:52px 20px 24px;overflow:hidden;position:relative}
+.s1-hdr::after{content:'🛵';font-size:100px;position:absolute;right:-10px;top:-10px;opacity:.1}
+.s1-hdr::before{content:'';position:absolute;bottom:-20px;left:0;right:0;height:40px;background:var(--bg);border-radius:20px 20px 0 0}
+.cat-scroll{display:flex;gap:10px;padding:16px 16px 8px;overflow-x:auto}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-chip{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;
+  border-radius:12px;padding:12px 14px;min-width:68px;box-shadow:var(--shadow);cursor:pointer;
+  border:2px solid transparent;transition:all .2s;flex-shrink:0}
+.cat-chip.on{border-color:var(--acc)}
+.cat-chip-icon{font-size:22px}
+.cat-chip-lbl{font-size:11px;font-weight:700;color:var(--text2)}
+.prod-card{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.prod-img{width:54px;height:54px;border-radius:12px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.prod-name{font-size:14px;font-weight:700;color:var(--text)}
+.prod-sku{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3)}
+.prod-price{font-size:18px;font-weight:800;color:var(--s1d)}
+.prod-mrp{font-size:11px;color:var(--text3);text-decoration:line-through}
+
+/* ═══════════════════════════════════════════
+   ── SEGMENT 2: B2B MARKETPLACE ──
+═══════════════════════════════════════════ */
+.s2-hdr{background:linear-gradient(135deg,#3B82F6,#2563EB);padding:52px 20px 24px;position:relative;overflow:hidden}
+.s2-hdr::after{content:'🏭';font-size:100px;position:absolute;right:-10px;top:-10px;opacity:.08}
+.s2-hdr::before{content:'';position:absolute;bottom:-20px;left:0;right:0;height:40px;background:var(--bg);border-radius:20px 20px 0 0}
+.supplier-card{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
+.sup-av{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stars{color:var(--s1);font-size:12px}
+
+/* ═══════════════════════════════════════════
+   ── SEGMENT 3: SERVICE BOOKING ──
+═══════════════════════════════════════════ */
+.s3-hdr{background:linear-gradient(135deg,#8B5CF6,#7C3AED);padding:52px 20px 24px;position:relative;overflow:hidden}
+.s3-hdr::after{content:'🩺';font-size:100px;position:absolute;right:-10px;top:-10px;opacity:.08}
+.s3-hdr::before{content:'';position:absolute;bottom:-20px;left:0;right:0;height:40px;background:var(--bg);border-radius:20px 20px 0 0}
+.pro-card{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
+.pro-av{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.slot{padding:8px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;font-weight:700;
+  text-align:center;cursor:pointer;transition:all .15s;background:#fff}
+.slot.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.slot.taken{background:var(--bg);color:var(--text3);cursor:not-allowed}
+
+/* ═══════════════════════════════════════════
+   ── SEGMENT 4: ENTERPRISE PROCUREMENT ──
+═══════════════════════════════════════════ */
+.s4-hdr{background:linear-gradient(135deg,#10B981,#059669);padding:52px 20px 24px;position:relative;overflow:hidden}
+.s4-hdr::after{content:'🏢';font-size:100px;position:absolute;right:-10px;top:-10px;opacity:.08}
+.s4-hdr::before{content:'';position:absolute;bottom:-20px;left:0;right:0;height:40px;background:var(--bg);border-radius:20px 20px 0 0}
+.rfq-card{background:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border-left:4px solid var(--s4)}
+.bid-card{background:#fff;border-radius:var(--r2);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.bid-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   ── SEGMENT 5: PEER NETWORK ──
+═══════════════════════════════════════════ */
+.s5-hdr{background:linear-gradient(135deg,#F43F5E,#E11D48);padding:52px 20px 24px;position:relative;overflow:hidden}
+.s5-hdr::after{content:'🤝';font-size:100px;position:absolute;right:-10px;top:-10px;opacity:.08}
+.s5-hdr::before{content:'';position:absolute;bottom:-20px;left:0;right:0;height:40px;background:var(--bg);border-radius:20px 20px 0 0}
+.feed-card{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.ft{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.ft-alert{background:#FEE8EC;color:#BE123C}.ft-surplus{background:#D1FAE5;color:#065F46}
+.ft-rare{background:#EDE9FF;color:#5B21B6}.ft-req{background:#FEF3C7;color:#92400E}
+.react-row{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.react-btn{flex:1;height:32px;border:1.5px solid var(--border);border-radius:8px;background:transparent;
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:4px;transition:all .15s}
+.react-btn:active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.surplus-card{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+
+/* ═══════════════════════════════════════════
+   CART / SHARED
+═══════════════════════════════════════════ */
+.cart-item{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.order-summary{background:var(--ink);border-radius:var(--r);padding:16px;margin-top:8px}
+.srow{display:flex;justify-content:space-between;margin-bottom:8px}
+.slbl{font-size:13px;color:rgba(255,255,255,.55)}
+.sval{font-size:13px;font-weight:700;color:#fff}
+.stotal{font-size:18px;font-weight:800;color:var(--acc)}
+
+/* credit card */
+.credit-card-vis{background:linear-gradient(135deg,var(--ink),#1C2538);border-radius:16px;padding:20px;
+  margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--shadow2)}
+.credit-card-vis::before{content:'';position:absolute;right:-30px;top:-30px;width:150px;height:150px;
+  border-radius:50%;background:rgba(255,255,255,.05)}
+
+/* invoice */
+.inv-wrap{background:#fff;margin:12px;border-radius:var(--r);box-shadow:var(--shadow2);overflow:hidden}
+.inv-hdr{background:var(--ink);padding:20px;position:relative;overflow:hidden}
+.inv-hdr::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.05)}
+.inv-row{display:flex;font-size:12px;padding:8px 0;border-bottom:1px solid var(--border);align-items:center}
+.inv-row:last-child{border-bottom:none}
+.inv-c1{flex:2;font-weight:600;color:var(--text)}
+.inv-c2{flex:1;text-align:center;color:var(--text2)}
+.inv-c3{flex:1;text-align:right;font-weight:700;color:var(--s2d)}
+
+/* tracking map */
+.tmap{height:180px;background:linear-gradient(135deg,#E8F4F9,#D1EDF7);border-radius:var(--r) var(--r) 0 0;position:relative;overflow:hidden}
+.tmap-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,180,216,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,216,.05) 1px,transparent 1px);background-size:28px 28px}
+.tmap-route{position:absolute;left:15%;top:45%;width:70%;height:2px;background:var(--acc);border-radius:2px}
+.tmap-route::before{content:'';position:absolute;left:-5px;top:-5px;width:12px;height:12px;background:var(--s4);border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.tmap-route::after{content:'';position:absolute;right:-5px;top:-5px;width:12px;height:12px;background:var(--s5);border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.tmap-truck{position:absolute;left:50%;top:calc(45% - 14px);transform:translateX(-50%);font-size:26px;animation:tmove 3s ease-in-out infinite}
+@keyframes tmove{0%,100%{transform:translateX(calc(-50% - 40px)}50%{transform:translateX(calc(-50% + 40px))}}
+.tmap-eta{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);white-space:nowrap}
+
+/* chat */
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.msg-r{flex-direction:row-reverse;align-self:flex-end}
+.bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;background:#fff;color:var(--text);box-shadow:var(--shadow)}
+.msg-r .bubble{background:var(--acc);color:#fff}
+.mtime{font-size:10px;color:var(--text3);margin-bottom:2px}
+.cinp{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:24px;padding:10px 16px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none}
+.sendbtn{width:42px;height:42px;background:var(--acc);border:none;border-radius:50%;font-size:18px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* payment method */
+.pmth{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border-radius:var(--r2);margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow);border:2px solid transparent;transition:border-color .2s}
+.pmth.on{border-color:var(--acc)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);margin-left:auto;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pmth.on .radio{border-color:var(--acc)}
+.pmth.on .radio::after{content:'';width:10px;height:10px;background:var(--acc);border-radius:50%}
+
+/* notification bell badge */
+.nbadge{position:absolute;top:-2px;right:-4px;width:16px;height:16px;background:var(--s5);border-radius:50%;font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="notch"></div>
+  <div class="screen-wrap">
+
+  <!-- ═══════════════════════════════════════════
+       SPLASH
+  ═══════════════════════════════════════════ -->
+  <div class="scr on" id="splash" style="justify-content:center;align-items:center">
+    <div class="splash-mesh"></div>
+    <div class="splash-inner">
+      <div class="splash-logo">💊</div>
+      <div class="splash-name">PharmaLink</div>
+      <div class="splash-tag">One Platform · Five Segments · One Backend<br>Pharma Industry Unified App</div>
+      <div class="seg-pills-wrap">
+        <div class="seg-pill seg-pill-s1">🛵 Consumer</div>
+        <div class="seg-pill seg-pill-s2">🏭 B2B Supply</div>
+        <div class="seg-pill seg-pill-s3">🩺 Services</div>
+        <div class="seg-pill seg-pill-s4">🏢 Enterprise</div>
+        <div class="seg-pill seg-pill-s5">🤝 Peer Network</div>
+      </div>
+      <button class="btn btn-acc" style="background:linear-gradient(135deg,#3B82F6,#8B5CF6)" onclick="go('login')">Get Started →</button>
+      <div style="text-align:center;color:rgba(255,255,255,.3);font-size:12px;margin-top:12px">Verified pharma businesses only</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       LOGIN — STEP 1 (Phone)
+  ═══════════════════════════════════════════ -->
+  <div class="scr" id="login" style="background:var(--ink)">
+    <div class="login-mesh" style="background:radial-gradient(ellipse at 30% 30%,rgba(59,130,246,.25) 0%,transparent 55%)"></div>
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="login-inner">
+      <div class="login-logo" style="background:linear-gradient(135deg,#3B82F6,#8B5CF6)">💊</div>
+      <div class="login-title">Welcome Back</div>
+      <div class="login-sub">Sign in to your PharmaLink account</div>
+      <div id="ls1" style="width:100%">
+        <div style="color:rgba(255,255,255,.45);font-size:12px;font-weight:700;margin-bottom:6px">Mobile Number</div>
+        <div class="ph-row">
+          <div class="cc">+91</div>
+          <input class="inp inp-dark" style="margin:0;flex:1;border-radius:10px" placeholder="9876543210" type="tel">
+        </div>
+        <div style="color:rgba(255,255,255,.3);font-size:11px;margin-bottom:16px;text-align:center">Drug license or GST required for business accounts</div>
+        <button class="btn" style="background:linear-gradient(135deg,#3B82F6,#8B5CF6)" onclick="showLs(2)">Send OTP →</button>
+        <div style="text-align:center;color:rgba(255,255,255,.3);font-size:12px;margin-top:12px">New user? <span style="color:#60A5FA;cursor:pointer" onclick="showLs(3)">Register here</span></div>
+      </div>
+      <div id="ls2" style="width:100%;display:none">
+        <div style="font-size:36px;text-align:center;margin-bottom:10px">📲</div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;text-align:center;margin-bottom:4px">Enter OTP</div>
+        <div style="color:rgba(255,255,255,.4);font-size:13px;text-align:center;margin-bottom:20px">Sent to +91 98765 43210</div>
+        <div class="otp-row">
+          <input class="otp-box" maxlength="1" value="4"><input class="otp-box" maxlength="1" value="8">
+          <input class="otp-box" maxlength="1" value="2"><input class="otp-box" maxlength="1" value="9">
+        </div>
+        <button class="btn" style="background:linear-gradient(135deg,#3B82F6,#8B5CF6)" onclick="go('rolesel')">Verify & Continue →</button>
+        <div style="text-align:center;color:rgba(255,255,255,.3);font-size:12px;margin-top:12px">Resend in <span style="color:#60A5FA">00:28</span></div>
+      </div>
+      <div id="ls3" style="width:100%;display:none">
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;margin-bottom:4px">Create Account</div>
+        <div style="color:rgba(255,255,255,.35);font-size:12px;margin-bottom:16px">Business KYC verification required</div>
+        <input class="inp inp-dark" placeholder="Full Name / Business Name">
+        <input class="inp inp-dark" placeholder="GSTIN (optional)">
+        <input class="inp inp-dark" placeholder="Drug License No.">
+        <div style="border:2px dashed rgba(255,255,255,.15);border-radius:10px;padding:14px;text-align:center;margin-bottom:14px;color:rgba(255,255,255,.3);font-size:13px;cursor:pointer">📄 Upload Drug License</div>
+        <button class="btn" style="background:linear-gradient(135deg,#3B82F6,#8B5CF6)" onclick="go('rolesel')">Submit Application</button>
+        <div style="text-align:center;margin-top:10px"><span style="color:rgba(255,255,255,.35);font-size:12px;cursor:pointer" onclick="showLs(1)">← Back</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       ROLE SELECTOR — THE KEY SCREEN
+  ═══════════════════════════════════════════ -->
+  <div class="scr" id="rolesel" style="background:var(--ink)">
+    <div class="role-mesh"></div>
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="cnt">
+      <div class="role-inner">
+        <div class="role-heading">Who are you?</div>
+        <div class="role-sub">Choose your role — each has its own tailored experience</div>
+
+        <!-- S1: Consumer -->
+        <div class="role-card" onclick="setSegment(1)" style="border-color:rgba(245,158,11,.25)">
+          <div class="role-icon" style="background:rgba(245,158,11,.15)">🛵</div>
+          <div class="f1">
+            <div class="role-name">Consumer / Patient</div>
+            <div class="role-desc">Order medicines, book tests, get home delivery</div>
+            <div class="role-badge" style="background:rgba(245,158,11,.15);color:#F59E0B">Segment 1 — Consumer Delivery</div>
+          </div>
+          <div class="role-arrow">›</div>
+        </div>
+
+        <!-- S2: Business / B2B -->
+        <div class="role-card" onclick="setSegment(2)" style="border-color:rgba(59,130,246,.25)">
+          <div class="role-icon" style="background:rgba(59,130,246,.15)">🏪</div>
+          <div class="f1">
+            <div class="role-name">Pharmacy / Shop Owner</div>
+            <div class="role-desc">Order bulk stock, compare suppliers, get digital invoices</div>
+            <div class="role-badge" style="background:rgba(59,130,246,.15);color:#3B82F6">Segment 2 — B2B Supply Marketplace</div>
+          </div>
+          <div class="role-arrow">›</div>
+        </div>
+
+        <!-- S3: Professional -->
+        <div class="role-card" onclick="setSegment(3)" style="border-color:rgba(139,92,246,.25)">
+          <div class="role-icon" style="background:rgba(139,92,246,.15)">🩺</div>
+          <div class="f1">
+            <div class="role-name">Doctor / Professional</div>
+            <div class="role-desc">Manage appointments, video consults, issue prescriptions</div>
+            <div class="role-badge" style="background:rgba(139,92,246,.15);color:#8B5CF6">Segment 3 — Service Booking</div>
+          </div>
+          <div class="role-arrow">›</div>
+        </div>
+
+        <!-- S4: Enterprise -->
+        <div class="role-card" onclick="setSegment(4)" style="border-color:rgba(16,185,129,.25)">
+          <div class="role-icon" style="background:rgba(16,185,129,.15)">🏢</div>
+          <div class="f1">
+            <div class="role-name">Enterprise Buyer</div>
+            <div class="role-desc">Post RFQs, get supplier bids, manage procurement</div>
+            <div class="role-badge" style="background:rgba(16,185,129,.15);color:#10B981">Segment 4 — Enterprise Procurement</div>
+          </div>
+          <div class="role-arrow">›</div>
+        </div>
+
+        <!-- S5: Peer -->
+        <div class="role-card" onclick="setSegment(5)" style="border-color:rgba(244,63,94,.25)">
+          <div class="role-icon" style="background:rgba(244,63,94,.15)">🤝</div>
+          <div class="f1">
+            <div class="role-name">Business Network Member</div>
+            <div class="role-desc">Trade surplus, find rare items, report fakes, community</div>
+            <div class="role-badge" style="background:rgba(244,63,94,.15);color:#F43F5E">Segment 5 — Peer Business Network</div>
+          </div>
+          <div class="role-arrow">›</div>
+        </div>
+
+        <div style="text-align:center;color:rgba(255,255,255,.25);font-size:11px;margin-top:8px">You can switch roles anytime from Settings</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SEGMENT 1: CONSUMER HOME
+  ═══════════════════════════════════════════ -->
+  <div class="scr" id="s1-home">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="cnt">
+      <div class="s1-hdr">
+        <div style="color:rgba(255,255,255,.7);font-size:13px">Good morning,</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:16px">Priya Reddy 👋</div>
+        <div style="background:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;position:relative;z-index:1">
+          <span style="font-size:18px">🔍</span>
+          <input style="flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:transparent" placeholder="Search medicines, tests...">
+        </div>
+      </div>
+      <!-- reorder alert -->
+      <div style="margin:8px 16px;background:#FEF3C7;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">⚠️</span>
+        <div class="f1"><div style="font-size:12px;font-weight:700;color:#92400E">Refill Reminder</div><div style="font-size:11px;color:#B45309">Metformin 500mg — 3 days supply left</div></div>
+        <button class="btn btn-sm" style="background:var(--s1);color:#fff;font-size:11px" onclick="go('s1-cart')">Reorder</button>
+      </div>
+      <div class="cat-scroll">
+        <div class="cat-chip on"><div class="cat-chip-icon">💊</div><div class="cat-chip-lbl">Medicines</div></div>
+        <div class="cat-chip"><div class="cat-chip-icon">🧪</div><div class="cat-chip-lbl">Lab Tests</div></div>
+        <div class="cat-chip"><div class="cat-chip-icon">🩺</div><div class="cat-chip-lbl">Doctors</div></div>
+        <div class="cat-chip"><div class="cat-chip-icon">🧴</div><div class="cat-chip-lbl">Wellness</div></div>
+        <div class="cat-chip"><div class="cat-chip-icon">🩹</div><div class="cat-chip-lbl">Devices</div></div>
+      </div>
+      <div class="px16">
+        <div class="sec">Quick Order</div>
+        <div class="prod-card">
+          <div class="row g12 mb8">
+            <div class="prod-img">💊</div>
+            <div class="f1">
+              <div class="prod-name">Paracetamol 500mg</div>
+              <div class="prod-sku">Strip of 10 • Sun Pharma</div>
+              <div style="display:flex;gap:6px;margin-top:6px"><div class="tag s-ok">In Stock</div></div>
+            </div>
+          </div>
+          <div class="rsb">
+            <div><div class="prod-price">₹18 <span style="font-size:11px;font-weight:400;color:var(--text3)">/strip</span></div><div class="prod-mrp">MRP ₹24</div></div>
+            <div class="qc"><button class="qb" onclick="chQty(this,-1)">−</button><div class="qv">2</div><button class="qb" onclick="chQty(this,1)">+</button></div>
+            <button class="btn btn-sm" style="background:var(--s1);color:#fff" onclick="toast('🛒 Added!');updateCart()">+ Add</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="row g12 mb8">
+            <div class="prod-img">🧴</div>
+            <div class="f1">
+              <div class="prod-name">Benadryl Cough Syrup</div>
+              <div class="prod-sku">100ml Bottle • Pfizer</div>
+              <div style="display:flex;gap:6px;margin-top:6px"><div class="tag s-ok">In Stock</div></div>
+            </div>
+          </div>
+          <div class="rsb">
+            <div><div class="prod-price">₹95 <span style="font-size:11px;font-weight:400;color:var(--text3)">/btl</span></div><div class="prod-mrp">MRP ₹110</div></div>
+            <div class="qc"><button class="qb" onclick="chQty(this,-1)">−</button><div class="qv">1</div><button class="qb" onclick="chQty(this,1)">+</button></div>
+            <button class="btn btn-sm" style="background:var(--s1);color:#fff" onclick="toast('🛒 Added!')">+ Add</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="row g12 mb8">
+            <div class="prod-img">💉</div>
+            <div class="f1">
+              <div class="prod-name">Metformin SR 500mg</div>
+              <div class="prod-sku">Strip of 15 • Cipla</div>
+              <div style="display:flex;gap:6px;margin-top:6px"><div class="tag s-ok">In Stock</div><div class="tag s-pend">Rx Required</div></div>
+            </div>
+          </div>
+          <div class="rsb">
+            <div><div class="prod-price">₹42 <span style="font-size:11px;font-weight:400;color:var(--text3)">/strip</span></div><div class="prod-mrp">MRP ₹58</div></div>
+            <div class="qc"><button class="qb" onclick="chQty(this,-1)">−</button><div class="qv">3</div><button class="qb" onclick="chQty(this,1)">+</button></div>
+            <button class="btn btn-sm" style="background:var(--s1);color:#fff" onclick="toast('📋 Upload Rx first')">+ Add</button>
+          </div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="bnav" id="s1-nav">
+      <div class="bn on" onclick="go('s1-home')"><div class="bnic">🏠</div>Home</div>
+      <div class="bn" onclick="go('s1-cart')"><div class="bnic">🛒<div class="nbadge">2</div></div>Cart</div>
+      <div class="bn" onclick="go('s1-track')"><div class="bnic">📍</div>Track</div>
+      <div class="bn" onclick="go('s1-history')"><div class="bnic">📋</div>Orders</div>
+      <div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div>
+    </div>
+  </div>
+
+  <!-- S1: CART -->
+  <div class="scr" id="s1-cart">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>My Cart</h2><p>MedX Pharmacy • 2 items</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="cart-item">
+        <div class="rsb mb8"><div class="row g10"><div style="width:42px;height:42px;border-radius:10px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:20px">💊</div><div><div class="bold">Paracetamol 500mg</div><div class="txs t3">Strip of 10</div></div></div><span style="cursor:pointer;color:var(--text3);font-size:18px">×</span></div>
+        <div class="rsb"><div class="qc"><button class="qb" onclick="chQty(this,-1)">−</button><div class="qv">2</div><button class="qb" onclick="chQty(this,1)">+</button></div><div style="text-align:right"><div class="bold" style="color:var(--s1d)">₹36</div><div class="txs t3">₹18 × 2</div></div></div>
+      </div>
+      <div class="cart-item">
+        <div class="rsb mb8"><div class="row g10"><div style="width:42px;height:42px;border-radius:10px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:20px">🧴</div><div><div class="bold">Benadryl Syrup 100ml</div><div class="txs t3">Bottle</div></div></div><span style="cursor:pointer;color:var(--text3);font-size:18px">×</span></div>
+        <div class="rsb"><div class="qc"><button class="qb" onclick="chQty(this,-1)">−</button><div class="qv">1</div><button class="qb" onclick="chQty(this,1)">+</button></div><div style="text-align:right"><div class="bold" style="color:var(--s1d)">₹95</div><div class="txs t3">₹95 × 1</div></div></div>
+      </div>
+      <div class="order-summary" style="--acc:var(--s1)">
+        <div class="sec" style="color:rgba(255,255,255,.35)">Order Summary</div>
+        <div class="srow"><div class="slbl">Subtotal</div><div class="sval">₹131</div></div>
+        <div class="srow"><div class="slbl">Delivery</div><div class="sval" style="color:var(--s4)">FREE</div></div>
+        <div class="srow"><div class="slbl">Coupon (FIRST10)</div><div class="sval" style="color:var(--s4)">−₹13</div></div>
+        <div class="div" style="border-color:rgba(255,255,255,.1)"></div>
+        <div class="srow"><div style="font-size:15px;font-weight:800;color:#fff">Total</div><div class="stotal">₹118</div></div>
+      </div>
+      <button class="btn mt12" style="background:var(--s1);color:#fff" onclick="go('s1-payment')">Proceed to Payment →</button>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav"><div class="bn" onclick="go('s1-home')"><div class="bnic">🏠</div>Home</div><div class="bn on"><div class="bnic">🛒</div>Cart</div><div class="bn" onclick="go('s1-track')"><div class="bnic">📍</div>Track</div><div class="bn" onclick="go('s1-history')"><div class="bnic">📋</div>Orders</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S1: PAYMENT -->
+  <div class="scr" id="s1-payment">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Payment</h2><p>Total ₹118</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="sec">Choose Payment</div>
+      <div class="pmth on" onclick="selPay(this)"><div style="width:40px;height:30px;background:#FEF3C7;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px">📱</div><div class="f1"><div class="bold tsm">UPI</div><div class="txs t3">priya@okaxis</div></div><div class="radio"></div></div>
+      <div class="pmth" onclick="selPay(this)"><div style="width:40px;height:30px;background:#DBEAFE;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px">💳</div><div class="f1"><div class="bold tsm">Card</div><div class="txs t3">•••• 4321</div></div><div class="radio"></div></div>
+      <div class="pmth" onclick="selPay(this)"><div style="width:40px;height:30px;background:#D1FAE5;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px">💵</div><div class="f1"><div class="bold tsm">Cash on Delivery</div><div class="txs t3">Pay when delivered</div></div><div class="radio"></div></div>
+      <button class="btn mt16" style="background:var(--s1);color:#fff" onclick="go('s1-track')">🔒 Pay ₹118 & Place Order</button>
+    </div></div>
+  </div>
+
+  <!-- S1: TRACKING -->
+  <div class="scr" id="s1-track">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Live Tracking</h2><p>Order #ORD-5001 • Arriving 45 min</p></div></div>
+    <div class="cnt">
+      <div class="tmap"><div class="tmap-grid"></div><div class="tmap-eta">🕐 ~45 min away</div><div class="tmap-route"></div><div class="tmap-truck">🛵</div></div>
+      <div class="p16">
+        <div class="card mb12 row g12">
+          <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--s1),#D97706);display:flex;align-items:center;justify-content:center;font-size:20px">👨</div>
+          <div class="f1"><div class="bold">Ravi Kumar — Delivery Agent</div><div class="txs t3">Vehicle: TS 09 AB 5678 • ★4.9</div></div>
+          <button class="btn btn-sm btn-ghost">📞</button>
+        </div>
+        <div class="card">
+          <div class="tstep"><div class="tdot tdone" style="background:var(--s1)"></div><div class="f1"><div class="bold tsm">Order Confirmed ✓</div><div class="txs t3">MedX Pharmacy accepted</div></div><div class="txs t3">9:41</div></div>
+          <div class="tstep"><div class="tdot tdone" style="background:var(--s1)"></div><div class="f1"><div class="bold tsm">Packed & Ready ✓</div><div class="txs t3">2 items packed, QC done</div></div><div class="txs t3">9:48</div></div>
+          <div class="tstep"><div class="tdot" style="background:var(--s1);box-shadow:0 0 0 4px rgba(245,158,11,.2)"></div><div class="f1"><div class="bold tsm" style="color:var(--s1d)">Out for Delivery 🛵</div><div class="txs t3">Ravi is 3.2 km away</div></div><div class="txs t3">10:05</div></div>
+          <div class="tstep"><div class="tdot tpend"></div><div class="f1 t3"><div class="tsm">Delivered</div><div class="txs">ETA 10:50 AM</div></div><div class="txs t3">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="bnav"><div class="bn" onclick="go('s1-home')"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s1-cart')"><div class="bnic">🛒</div>Cart</div><div class="bn on"><div class="bnic">📍</div>Track</div><div class="bn" onclick="go('s1-history')"><div class="bnic">📋</div>Orders</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S1: HISTORY -->
+  <div class="scr" id="s1-history">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><h2>Order History</h2><p>All your past orders</p></div>
+    <div class="cnt"><div class="p16">
+      <div class="card mb12" style="cursor:pointer" onclick="go('s1-track')"><div class="rsb mb8"><div><div class="txs t3 mono">#ORD-5001</div><div class="bold">2 items • Paracetamol, Benadryl</div></div><div class="status" style="background:#FEF3C7;color:#92400E">🚚 In Transit</div></div><div class="rsb"><div class="txs t3">Today 9:41 AM</div><div class="bold" style="color:var(--s1d)">₹118</div></div></div>
+      <div class="card mb12" style="cursor:pointer"><div class="rsb mb8"><div><div class="txs t3 mono">#ORD-4980</div><div class="bold">1 item • Metformin SR 500mg</div></div><div class="status s-ok">✅ Delivered</div></div><div class="rsb"><div class="txs t3">20 May 2026</div><div class="bold" style="color:var(--s1d)">₹126</div></div></div>
+      <div class="card mb12" style="cursor:pointer"><div class="rsb mb8"><div><div class="txs t3 mono">#ORD-4840</div><div class="bold">3 items • Vitamins, BP meds</div></div><div class="status s-ok">✅ Delivered</div></div><div class="rsb"><div class="txs t3">12 May 2026</div><div class="bold" style="color:var(--s1d)">₹380</div></div></div>
+    </div></div>
+    <div class="bnav"><div class="bn" onclick="go('s1-home')"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s1-cart')"><div class="bnic">🛒</div>Cart</div><div class="bn" onclick="go('s1-track')"><div class="bnic">📍</div>Track</div><div class="bn on"><div class="bnic">📋</div>Orders</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SEGMENT 2: B2B HOME
+  ═══════════════════════════════════════════ -->
+  <div class="scr" id="s2-home">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="cnt">
+      <div class="s2-hdr">
+        <div style="color:rgba(255,255,255,.7);font-size:13px">Good morning,</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:6px">MedCare Pharmacy 🏪</div>
+        <div class="row g8 mb12"><div class="tag" style="background:rgba(255,255,255,.15);color:#fff">💳 Credit: ₹45K avail</div><div class="tag" style="background:rgba(255,255,255,.15);color:#fff">📦 12 orders active</div></div>
+        <div style="background:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;position:relative;z-index:1"><span style="font-size:18px">🔍</span><input style="flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:transparent" placeholder="Search drugs, SKUs, suppliers..."></div>
+      </div>
+      <div style="margin:8px 16px;background:#FEE8EC;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">⚠️</span><div class="f1"><div style="font-size:12px;font-weight:700;color:#BE123C">Low Stock Alert</div><div style="font-size:11px;color:#9F1239">Paracetamol 500mg — only 8 strips left</div></div>
+        <button class="btn btn-sm btn-rose" style="font-size:11px" onclick="go('s2-stock')">Order Now</button>
+      </div>
+      <div class="px16 mt8">
+        <div class="sec">Verified Suppliers Near You</div>
+        <div class="supplier-card" onclick="go('s2-stock')">
+          <div class="row g12 mb8"><div class="sup-av" style="background:linear-gradient(135deg,var(--s2),#1D4ED8)">🏭</div><div class="f1"><div class="bold">Sun Pharma Distributors</div><div class="txs t3">Hyderabad • 1,200+ products</div><div class="stars mt8">★★★★★ <span style="color:var(--text3)">4.9 (320)</span></div></div><div style="text-align:right"><div class="tag s-ok">Verified</div><div class="txs t3 mt8">4.2 km</div></div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><div class="tag s-pend">Next-day</div><div class="tag s-ok">Credit avail</div><div class="tag" style="background:var(--bg);color:var(--text2)">MOQ ₹5K</div></div>
+        </div>
+        <div class="supplier-card" onclick="go('s2-stock')">
+          <div class="row g12 mb8"><div class="sup-av" style="background:linear-gradient(135deg,#F59E0B,#D97706)">🔬</div><div class="f1"><div class="bold">Cipla Wholesale Hub</div><div class="txs t3">Secunderabad • 890+ products</div><div class="stars mt8">★★★★☆ <span style="color:var(--text3)">4.7 (210)</span></div></div><div style="text-align:right"><div class="tag s-ok">Verified</div><div class="txs t3 mt8">7.8 km</div></div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><div class="tag s-ok">Same day</div><div class="tag" style="background:var(--bg);color:var(--text2)">MOQ ₹2.5K</div></div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="bnav"><div class="bn on"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s2-stock')"><div class="bnic">📦</div>Stock</div><div class="bn" onclick="go('s2-cart')"><div class="bnic">🛒<div class="nbadge">3</div></div>Cart</div><div class="bn" onclick="go('s2-invoice')"><div class="bnic">📄</div>Invoice</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S2: STOCK -->
+  <div class="scr" id="s2-stock">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Live Stock & Prices</h2><p>Sun Pharma • Updated 2 min ago</p></div></div>
+    <div style="padding:10px 16px 4px"><div class="pills"><div class="pill on">All</div><div class="pill" onclick="togglePill(this)">💊 Tablets</div><div class="pill" onclick="togglePill(this)">💉 Inj.</div><div class="pill" onclick="togglePill(this)">🧴 Syrup</div><div class="pill" onclick="togglePill(this)">Offers</div></div></div>
+    <div class="cnt"><div class="px16" style="padding-top:8px">
+      <div class="prod-card">
+        <div class="row g12 mb8"><div class="prod-img">💊</div><div class="f1"><div class="prod-name">Paracetamol IP 500mg</div><div class="prod-sku">SKU: SUN-PCT-500 • Strip/10</div><div style="display:flex;gap:6px;margin-top:6px"><div class="tag s-ok">In Stock</div><div class="tag s-warn">🔥 Offer</div></div></div></div>
+        <div class="rsb">
+          <div><div class="prod-price" style="color:var(--s2d)">₹12.50 <span style="font-size:11px;font-weight:400;color:var(--text3)">/strip</span></div><div class="prod-mrp">MRP ₹18</div></div>
+          <div class="qc" style="--acc:var(--s2)"><button class="qb">−</button><div class="qv">50</div><button class="qb">+</button></div>
+          <button class="btn btn-sm" style="background:var(--s2);color:#fff" onclick="toast('🛒 Added to cart!')">+ Cart</button>
+        </div>
+        <div class="stkbar"><div class="stkfill stk-ok" style="width:72%"></div></div>
+        <div class="rsb mt8"><span class="txs t3">2,400 strips</span><span class="txs" style="color:var(--s2)">Bulk: 30% off @500+</span></div>
+      </div>
+      <div class="prod-card">
+        <div class="row g12 mb8"><div class="prod-img">💉</div><div class="f1"><div class="prod-name">Amoxicillin 500mg</div><div class="prod-sku">SKU: SUN-AMX-500 • Strip/10</div><div style="display:flex;gap:6px;margin-top:6px"><div class="tag s-ok">In Stock</div></div></div></div>
+        <div class="rsb">
+          <div><div class="prod-price" style="color:var(--s2d)">₹28 <span style="font-size:11px;font-weight:400;color:var(--text3)">/strip</span></div><div class="prod-mrp">MRP ₹42</div></div>
+          <div class="qc" style="--acc:var(--s2)"><button class="qb">−</button><div class="qv">20</div><button class="qb">+</button></div>
+          <button class="btn btn-sm" style="background:var(--s2);color:#fff" onclick="toast('🛒 Added!')">+ Cart</button>
+        </div>
+        <div class="stkbar"><div class="stkfill stk-med" style="width:38%"></div></div>
+      </div>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav"><div class="bn" onclick="go('s2-home')"><div class="bnic">🏠</div>Home</div><div class="bn on"><div class="bnic">📦</div>Stock</div><div class="bn" onclick="go('s2-cart')"><div class="bnic">🛒<div class="nbadge">3</div></div>Cart</div><div class="bn" onclick="go('s2-invoice')"><div class="bnic">📄</div>Invoice</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S2: CART -->
+  <div class="scr" id="s2-cart">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Cart & Bulk Order</h2><p>Sun Pharma • 3 items</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div style="background:linear-gradient(135deg,#E0F7FC,#B3F5E3);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-size:22px">🎉</span><div class="f1"><div style="font-size:12px;font-weight:700;color:var(--ink)">Bulk Discount Applied!</div><div style="font-size:11px;color:var(--ink);opacity:.6">Order ₹8,000+ → Save extra 8%</div></div><div style="font-size:18px;font-weight:800;color:var(--s2d)">-8%</div></div>
+      <div class="cart-item"><div class="rsb mb8"><div class="row g10"><div style="width:40px;height:40px;border-radius:10px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:20px">💊</div><div><div class="bold tsm">Paracetamol IP 500mg</div><div class="txs t3">SUN-PCT-500</div></div></div><span style="color:var(--text3);cursor:pointer;font-size:18px">×</span></div><div class="rsb"><div class="qc" style="--acc:var(--s2)"><button class="qb">−</button><div class="qv">500</div><button class="qb">+</button></div><div style="text-align:right"><div class="bold" style="color:var(--s2d)">₹6,250</div><div class="txs t3">₹12.50×500</div></div></div></div>
+      <div class="cart-item"><div class="rsb mb8"><div class="row g10"><div style="width:40px;height:40px;border-radius:10px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:20px">💉</div><div><div class="bold tsm">Amoxicillin 500mg</div><div class="txs t3">SUN-AMX-500</div></div></div><span style="color:var(--text3);cursor:pointer;font-size:18px">×</span></div><div class="rsb"><div class="qc" style="--acc:var(--s2)"><button class="qb">−</button><div class="qv">100</div><button class="qb">+</button></div><div style="text-align:right"><div class="bold" style="color:var(--s2d)">₹2,800</div><div class="txs t3">₹28×100</div></div></div></div>
+      <div class="order-summary" style="--acc:var(--s2)">
+        <div class="srow"><div class="slbl">Subtotal</div><div class="sval">₹9,050</div></div>
+        <div class="srow"><div class="slbl">Bulk Discount (8%)</div><div class="sval" style="color:var(--s4)">−₹724</div></div>
+        <div class="srow"><div class="slbl">GST (12%)</div><div class="sval">₹999</div></div>
+        <div class="div" style="border-color:rgba(255,255,255,.1)"></div>
+        <div class="srow"><div style="font-size:15px;font-weight:800;color:#fff">Total</div><div class="stotal">₹9,325</div></div>
+      </div>
+      <button class="btn mt12" style="background:var(--s2);color:#fff" onclick="go('s2-invoice')">Proceed to Payment →</button>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav"><div class="bn" onclick="go('s2-home')"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s2-stock')"><div class="bnic">📦</div>Stock</div><div class="bn on"><div class="bnic">🛒</div>Cart</div><div class="bn" onclick="go('s2-invoice')"><div class="bnic">📄</div>Invoice</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S2: INVOICE -->
+  <div class="scr" id="s2-invoice">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div style="background:var(--ink);padding:52px 20px 14px;display:flex;align-items:center;gap:10px">
+      <button class="back" style="position:static;transform:none;background:rgba(255,255,255,.1)" onclick="goBack()">←</button>
+      <div class="f1"><div style="color:#fff;font-size:17px;font-weight:700">Digital Invoice</div><div style="color:rgba(255,255,255,.45);font-size:12px">INV-2026-05-4821</div></div>
+      <button class="btn btn-sm" style="width:auto;background:var(--s2);color:#fff;padding:8px 14px" onclick="toast('📥 Downloaded!')">↓ PDF</button>
+    </div>
+    <div class="cnt">
+      <div class="inv-wrap">
+        <div class="inv-hdr">
+          <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff">Pharma<span style="color:var(--s2)">Link</span></div>
+          <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:2px">INV-2026-05-4821 • 26 May 2026</div>
+          <div style="position:absolute;right:20px;top:20px;background:var(--s4);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px">✓ GST Compliant</div>
+        </div>
+        <div style="display:flex;padding:14px;gap:12px;border-bottom:1px solid var(--border)">
+          <div style="flex:1"><div class="txs t3 bold mb8">FROM</div><div class="bold tsm">Sun Pharma Distributors</div><div class="txs t2">GSTIN: 36ABCDE1234F1Z5</div><div class="txs t2">Hyderabad, TG</div></div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div style="flex:1;padding-left:12px"><div class="txs t3 bold mb8">TO</div><div class="bold tsm">MedCare Pharmacy</div><div class="txs t2">GSTIN: 36FGHIJ5678K2L6</div><div class="txs t2">Kukatpally, Hyd</div></div>
+        </div>
+        <div style="padding:0 14px 14px">
+          <div class="inv-row" style="font-weight:700;color:var(--text3);font-size:11px;text-transform:uppercase"><div class="inv-c1">Item</div><div class="inv-c2">Qty</div><div class="inv-c3">Amount</div></div>
+          <div class="inv-row"><div class="inv-c1"><div style="font-weight:700;font-size:12px">Paracetamol IP 500mg</div><div class="txs t3 mono">SUN-PCT-500 • Exp Jun 2028</div></div><div class="inv-c2">500</div><div class="inv-c3">₹6,250</div></div>
+          <div class="inv-row"><div class="inv-c1"><div style="font-weight:700;font-size:12px">Amoxicillin 500mg</div><div class="txs t3 mono">SUN-AMX-500 • Exp Mar 2028</div></div><div class="inv-c2">100</div><div class="inv-c3">₹2,800</div></div>
+        </div>
+        <div style="background:var(--bg);padding:14px">
+          <div class="rsb mb8 tsm"><span class="t2">Subtotal</span><span>₹9,050</span></div>
+          <div class="rsb mb8 tsm"><span class="t2">Discount</span><span style="color:var(--s4)">−₹724</span></div>
+          <div class="rsb mb8 tsm"><span class="t2">GST 12%</span><span>₹999</span></div>
+          <div class="div"></div>
+          <div class="rsb"><span class="bold" style="font-size:15px">Total</span><span style="font-size:20px;font-weight:800;color:var(--s2d)">₹9,325</span></div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="bnav"><div class="bn" onclick="go('s2-home')"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s2-stock')"><div class="bnic">📦</div>Stock</div><div class="bn" onclick="go('s2-cart')"><div class="bnic">🛒</div>Cart</div><div class="bn on"><div class="bnic">📄</div>Invoice</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SEGMENT 3: SERVICE BOOKING HOME
+  ═══════════════════════════════════════════ -->
+  <div class="scr" id="s3-home">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="cnt">
+      <div class="s3-hdr">
+        <div style="color:rgba(255,255,255,.7);font-size:13px">Find a Professional</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:14px">Book Consult / Test 🩺</div>
+        <div style="background:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;position:relative;z-index:1"><span style="font-size:18px">🔍</span><input style="flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:transparent" placeholder="Search doctors, specialists..."></div>
+      </div>
+      <div class="cat-scroll">
+        <div class="cat-chip on" style="border-color:var(--s3)"><div class="cat-chip-icon">👨‍⚕️</div><div class="cat-chip-lbl">Doctors</div></div>
+        <div class="cat-chip"><div class="cat-chip-icon">🧪</div><div class="cat-chip-lbl">Lab Tests</div></div>
+        <div class="cat-chip"><div class="cat-chip-icon">🦷</div><div class="cat-chip-lbl">Dental</div></div>
+        <div class="cat-chip"><div class="cat-chip-icon">👁️</div><div class="cat-chip-lbl">Eye Care</div></div>
+        <div class="cat-chip"><div class="cat-chip-icon">🧠</div><div class="cat-chip-lbl">Mental Health</div></div>
+      </div>
+      <div class="px16">
+        <div class="sec">Available Now</div>
+        <div class="pro-card" onclick="go('s3-book')">
+          <div class="row g12 mb8">
+            <div class="pro-av" style="background:linear-gradient(135deg,var(--s3),#6D28D9)">👨‍⚕️</div>
+            <div class="f1"><div class="bold">Dr. Srinivas Reddy</div><div class="tsm t2">MBBS, MD — General Physician</div><div class="stars mt8">★★★★★ <span style="color:var(--text3)">4.9 (420)</span></div></div>
+            <div style="text-align:right"><div class="tag s-ok">Available</div><div class="txs t3 mt8">2.1 km</div></div>
+          </div>
+          <div class="rsb">
+            <div style="display:flex;gap:6px"><div class="tag" style="background:var(--s3l);color:var(--s3d)">In-person</div><div class="tag" style="background:var(--s3l);color:var(--s3d)">Video call</div></div>
+            <div class="bold" style="color:var(--s3d)">₹400 / consult</div>
+          </div>
+        </div>
+        <div class="pro-card" onclick="go('s3-book')">
+          <div class="row g12 mb8">
+            <div class="pro-av" style="background:linear-gradient(135deg,#EC4899,#DB2777)">👩‍⚕️</div>
+            <div class="f1"><div class="bold">Dr. Priya Sharma</div><div class="tsm t2">MBBS, DGO — Gynaecologist</div><div class="stars mt8">★★★★★ <span style="color:var(--text3)">4.8 (286)</span></div></div>
+            <div style="text-align:right"><div class="tag s-ok">Available</div><div class="txs t3 mt8">4.8 km</div></div>
+          </div>
+          <div class="rsb">
+            <div style="display:flex;gap:6px"><div class="tag" style="background:var(--s3l);color:var(--s3d)">Video call</div></div>
+            <div class="bold" style="color:var(--s3d)">₹500 / consult</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="bnav" style="--acc:var(--s3)"><div class="bn on"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s3-book')"><div class="bnic">📅</div>Book</div><div class="bn" onclick="go('s3-video')"><div class="bnic">📹</div>Video</div><div class="bn" onclick="go('s3-records')"><div class="bnic">📋</div>Records</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S3: BOOKING -->
+  <div class="scr" id="s3-book">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Book Appointment</h2><p>Dr. Srinivas Reddy</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="card mb12">
+        <div class="row g12"><div class="pro-av" style="background:linear-gradient(135deg,var(--s3),#6D28D9);width:52px;height:52px">👨‍⚕️</div><div><div class="bold">Dr. Srinivas Reddy</div><div class="tsm t2">General Physician • 18 yrs exp</div><div class="stars">★★★★★ 4.9</div></div></div>
+      </div>
+      <div class="sec">Select Type</div>
+      <div style="display:flex;gap:10px;margin-bottom:16px">
+        <div style="flex:1;background:#fff;border-radius:12px;padding:14px;border:2px solid var(--s3);box-shadow:var(--shadow);text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:6px">📹</div><div class="bold tsm">Video Call</div><div class="txs t3">from home</div></div>
+        <div style="flex:1;background:#fff;border-radius:12px;padding:14px;border:2px solid var(--border);box-shadow:var(--shadow);text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:6px">🏥</div><div class="bold tsm">In-Person</div><div class="txs t3">visit clinic</div></div>
+      </div>
+      <div class="sec">Select Date — May 2026</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto"><div style="flex-shrink:0;text-align:center;padding:10px 12px;border-radius:10px;background:var(--s3);color:#fff;cursor:pointer"><div class="txs bold">MON</div><div style="font-size:18px;font-weight:800">27</div></div><div style="flex-shrink:0;text-align:center;padding:10px 12px;border-radius:10px;background:#fff;border:1.5px solid var(--border);cursor:pointer"><div class="txs t3 bold">TUE</div><div style="font-size:18px;font-weight:800">28</div></div><div style="flex-shrink:0;text-align:center;padding:10px 12px;border-radius:10px;background:#fff;border:1.5px solid var(--border);cursor:pointer"><div class="txs t3 bold">WED</div><div style="font-size:18px;font-weight:800">29</div></div><div style="flex-shrink:0;text-align:center;padding:10px 12px;border-radius:10px;background:#fff;border:1.5px solid var(--border);cursor:pointer"><div class="txs t3 bold">THU</div><div style="font-size:18px;font-weight:800">30</div></div></div>
+      <div class="sec">Available Slots</div>
+      <div class="slot-grid" style="--acc:var(--s3)">
+        <div class="slot taken">9:00 AM</div><div class="slot taken">9:30 AM</div><div class="slot on">10:00 AM</div>
+        <div class="slot">10:30 AM</div><div class="slot">11:00 AM</div><div class="slot taken">11:30 AM</div>
+        <div class="slot">2:00 PM</div><div class="slot">2:30 PM</div><div class="slot">3:00 PM</div>
+      </div>
+      <div class="card mt12"><div class="rsb"><div><div class="bold">Video Consult — 10:00 AM</div><div class="txs t3">27 May 2026 • 30 min session</div></div><div class="bold" style="color:var(--s3d);font-size:18px">₹400</div></div></div>
+      <button class="btn mt12" style="background:var(--s3);color:#fff" onclick="go('s3-video')">📹 Confirm & Pay ₹400</button>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav" style="--acc:var(--s3)"><div class="bn" onclick="go('s3-home')"><div class="bnic">🏠</div>Home</div><div class="bn on"><div class="bnic">📅</div>Book</div><div class="bn" onclick="go('s3-video')"><div class="bnic">📹</div>Video</div><div class="bn" onclick="go('s3-records')"><div class="bnic">📋</div>Records</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S3: VIDEO CALL -->
+  <div class="scr" id="s3-video">
+    <div class="sbar" style="background:#000;color:#fff"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div style="flex:1;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#1a2a1a,#000)"></div>
+      <div style="position:relative;text-align:center">
+        <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--s3),#6D28D9);display:flex;align-items:center;justify-content:center;font-size:48px;margin:0 auto 16px;box-shadow:0 0 0 4px rgba(139,92,246,.3),0 0 0 8px rgba(139,92,246,.1)">👨‍⚕️</div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff">Dr. Srinivas Reddy</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">General Physician</div>
+        <div style="font-size:13px;color:var(--s3);margin-top:8px;font-weight:700;font-family:'DM Mono',monospace">● 08:24 Connected</div>
+      </div>
+      <!-- self preview -->
+      <div style="position:absolute;bottom:100px;right:16px;width:90px;height:120px;background:linear-gradient(135deg,#1E2538,#0A0D14);border-radius:12px;border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:28px">😊</div>
+      <!-- controls -->
+      <div style="position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:16px">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer" onclick="toast('🔇 Muted!')">🎤</div>
+        <div style="width:60px;height:60px;border-radius:50%;background:var(--s5);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer" onclick="go('s3-records')">📵</div>
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer" onclick="toast('📹 Camera off!')">📹</div>
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer" onclick="toast('💬 Chat opened!')">💬</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3: RECORDS -->
+  <div class="scr" id="s3-records">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Health Records</h2><p>Your digital prescriptions & reports</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="card mb12"><div class="rsb mb8"><div class="row g10"><span style="font-size:22px">📋</span><div><div class="bold">Prescription — Dr. Srinivas Reddy</div><div class="txs t3">27 May 2026 • Video Consult</div></div></div><button class="btn btn-sm" style="background:var(--s3);color:#fff;width:auto" onclick="toast('📥 Saved!')">Download</button></div><div class="tsm t2">Medicines: Paracetamol 500mg (3 days), Cetirizine 10mg (5 days)</div></div>
+      <div class="card mb12"><div class="rsb mb8"><div class="row g10"><span style="font-size:22px">🧪</span><div><div class="bold">CBC Blood Test Report</div><div class="txs t3">15 May 2026 • Apollo Diagnostics</div></div></div><button class="btn btn-sm" style="background:var(--s3);color:#fff;width:auto" onclick="toast('📥 Saved!')">Download</button></div><div class="tsm t2">All values normal • Haemoglobin: 13.2 g/dL</div></div>
+      <div class="card mb12"><div class="rsb mb8"><div class="row g10"><span style="font-size:22px">📋</span><div><div class="bold">Prescription — Dr. Priya Sharma</div><div class="txs t3">2 May 2026 • In-Person</div></div></div><button class="btn btn-sm" style="background:var(--s3);color:#fff;width:auto" onclick="toast('📥 Saved!')">Download</button></div><div class="tsm t2">Folic Acid 5mg, Vitamin D3 60K IU (weekly)</div></div>
+    </div></div>
+    <div class="bnav" style="--acc:var(--s3)"><div class="bn" onclick="go('s3-home')"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s3-book')"><div class="bnic">📅</div>Book</div><div class="bn" onclick="go('s3-video')"><div class="bnic">📹</div>Video</div><div class="bn on"><div class="bnic">📋</div>Records</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SEGMENT 4: ENTERPRISE PROCUREMENT HOME
+  ═══════════════════════════════════════════ -->
+  <div class="scr" id="s4-home">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="cnt">
+      <div class="s4-hdr">
+        <div style="color:rgba(255,255,255,.7);font-size:13px">Enterprise Dashboard</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:12px">PharmaCorp India 🏢</div>
+        <div style="display:flex;gap:10px;position:relative;z-index:1">
+          <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:14px;text-align:center"><div style="font-size:20px;font-weight:800;color:#fff">18</div><div style="font-size:11px;color:rgba(255,255,255,.6)">Active RFQs</div></div>
+          <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:14px;text-align:center"><div style="font-size:20px;font-weight:800;color:#fff">94</div><div style="font-size:11px;color:rgba(255,255,255,.6)">POs This Month</div></div>
+          <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:14px;text-align:center"><div style="font-size:20px;font-weight:800;color:#fff">₹1.2Cr</div><div style="font-size:11px;color:rgba(255,255,255,.6)">GMV May</div></div>
+        </div>
+      </div>
+      <div class="px16 mt8">
+        <div class="sec">Active RFQs</div>
+        <div class="rfq-card" onclick="go('s4-bids')">
+          <div class="rsb mb8"><div><div class="bold">Paracetamol API Bulk — 500 kg</div><div class="txs t3 mono">RFQ-2026-0041 • Posted 2 days ago</div></div><div class="status s-ok">5 bids</div></div>
+          <div class="tsm t2 mb8">Target price: ₹2,200/kg • Delivery: Within 14 days • Certificate: GMP required</div>
+          <div class="rsb"><div class="row g6"><div class="tag" style="background:var(--s4l);color:var(--s4d)">Pharma API</div><div class="tag s-warn">Closing: 2 days</div></div><button class="btn btn-sm" style="background:var(--s4);color:#fff" onclick="go('s4-bids')">View Bids →</button></div>
+        </div>
+        <div class="rfq-card" onclick="go('s4-bids')">
+          <div class="rsb mb8"><div><div class="bold">Amoxicillin 500mg Capsules — 50,000 strips</div><div class="txs t3 mono">RFQ-2026-0038 • Posted 5 days ago</div></div><div class="status s-pend">3 bids</div></div>
+          <div class="tsm t2 mb8">Target: ₹22/strip • Q2 procurement cycle</div>
+          <div class="rsb"><div class="row g6"><div class="tag" style="background:var(--s4l);color:var(--s4d)">Antibiotics</div></div><button class="btn btn-sm" style="background:var(--s4);color:#fff" onclick="go('s4-bids')">View Bids →</button></div>
+        </div>
+        <button class="btn" style="background:var(--s4);color:#fff;margin-top:4px" onclick="toast('📝 RFQ form opened!')">+ Post New Requirement</button>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="bnav" style="--acc:var(--s4)"><div class="bn on"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s4-bids')"><div class="bnic">📊</div>Bids</div><div class="bn" onclick="go('s4-po')"><div class="bnic">📄</div>PO</div><div class="bn" onclick="go('s4-docs')"><div class="bnic">🗂️</div>Docs</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S4: BIDS -->
+  <div class="scr" id="s4-bids">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Supplier Bids</h2><p>RFQ-2026-0041 • Paracetamol API</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="card mb8" style="background:var(--s4l);border:1px solid var(--s4)"><div class="rsb"><div><div class="bold tsm">Paracetamol API — 500 kg</div><div class="txs t3">Target ₹2,200/kg • 5 bids received</div></div><div class="status s-ok">Open</div></div></div>
+      <div class="sec">Compare Bids</div>
+      <div class="bid-card" style="border:2px solid var(--s4)">
+        <div class="rsb mb8"><div class="row g10"><div class="bid-rank" style="background:var(--s4);color:#fff">#1</div><div><div class="bold">Sun Pharma API Division</div><div class="txs t3">Verified • GMP Certified • 4.9★</div></div></div><div class="tag s-ok">Best Value</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+          <div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div class="bold" style="color:var(--s4d);font-size:16px">₹2,100</div><div class="txs t3">/kg</div></div>
+          <div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div class="bold tsm">12 days</div><div class="txs t3">Delivery</div></div>
+          <div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div class="bold tsm">GMP ✓</div><div class="txs t3">Certificate</div></div>
+        </div>
+        <button class="btn btn-sm" style="background:var(--s4);color:#fff;width:100%" onclick="go('s4-po')">✅ Accept & Create PO</button>
+      </div>
+      <div class="bid-card">
+        <div class="rsb mb8"><div class="row g10"><div class="bid-rank" style="background:var(--s1l);color:var(--s1d)">#2</div><div><div class="bold">Cipla API Division</div><div class="txs t3">Verified • GMP Certified • 4.7★</div></div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+          <div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div class="bold" style="font-size:16px">₹2,180</div><div class="txs t3">/kg</div></div>
+          <div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div class="bold tsm">10 days</div><div class="txs t3">Delivery</div></div>
+          <div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div class="bold tsm">GMP ✓</div><div class="txs t3">Certificate</div></div>
+        </div>
+        <button class="btn btn-sm btn-ghost" style="width:100%" onclick="toast('📧 Message sent!')">Message Supplier</button>
+      </div>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav" style="--acc:var(--s4)"><div class="bn" onclick="go('s4-home')"><div class="bnic">🏠</div>Home</div><div class="bn on"><div class="bnic">📊</div>Bids</div><div class="bn" onclick="go('s4-po')"><div class="bnic">📄</div>PO</div><div class="bn" onclick="go('s4-docs')"><div class="bnic">🗂️</div>Docs</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S4: PO -->
+  <div class="scr" id="s4-po">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Purchase Order</h2><p>PO-2026-0094 • Draft</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="card mb12" style="border:2px solid var(--s4)">
+        <div class="sec">PO Details</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="rsb"><span class="tsm t2">PO Number</span><span class="bold mono txs">PO-2026-0094</span></div>
+          <div class="rsb"><span class="tsm t2">Supplier</span><span class="bold tsm">Sun Pharma API Division</span></div>
+          <div class="rsb"><span class="tsm t2">Item</span><span class="bold tsm">Paracetamol API</span></div>
+          <div class="rsb"><span class="tsm t2">Quantity</span><span class="bold tsm">500 kg</span></div>
+          <div class="rsb"><span class="tsm t2">Unit Price</span><span class="bold tsm">₹2,100/kg</span></div>
+          <div class="div"></div>
+          <div class="rsb"><span class="tsm t2">Subtotal</span><span class="bold tsm">₹10,50,000</span></div>
+          <div class="rsb"><span class="tsm t2">GST (18%)</span><span class="bold tsm">₹1,89,000</span></div>
+          <div class="rsb"><span class="bold" style="font-size:15px">Total</span><span style="font-size:20px;font-weight:800;color:var(--s4d)">₹12,39,000</span></div>
+        </div>
+      </div>
+      <div class="card mb12">
+        <div class="sec">Delivery Terms</div>
+        <div class="tsm t2">Delivery within 12 days to PharmaCorp India, HITEC City, Hyderabad. COA, GMP Certificate required with shipment.</div>
+      </div>
+      <button class="btn" style="background:var(--s4);color:#fff" onclick="toast('✅ PO issued & sent to supplier!')">✅ Approve & Issue PO</button>
+      <button class="btn btn-ghost mt8" onclick="toast('📥 PO downloaded!')">↓ Download PDF</button>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav" style="--acc:var(--s4)"><div class="bn" onclick="go('s4-home')"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s4-bids')"><div class="bnic">📊</div>Bids</div><div class="bn on"><div class="bnic">📄</div>PO</div><div class="bn" onclick="go('s4-docs')"><div class="bnic">🗂️</div>Docs</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S4: DOCS -->
+  <div class="scr" id="s4-docs">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr ghdr-dark"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Document Vault</h2><p>All procurement documents</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="sec">Recent Documents</div>
+      <div class="card mb10 row g12"><span style="font-size:28px">📋</span><div class="f1"><div class="bold tsm">PO-2026-0094 — Paracetamol API</div><div class="txs t3">Purchase Order • Sun Pharma • ₹12.4L</div></div><button class="btn btn-sm" style="background:var(--s4);color:#fff;width:auto" onclick="toast('📥 Downloaded!')">↓</button></div>
+      <div class="card mb10 row g12"><span style="font-size:28px">📜</span><div class="f1"><div class="bold tsm">GMP Certificate — Sun Pharma API</div><div class="txs t3">Certificate • Valid till Dec 2027</div></div><button class="btn btn-sm" style="background:var(--s4);color:#fff;width:auto" onclick="toast('📥 Downloaded!')">↓</button></div>
+      <div class="card mb10 row g12"><span style="font-size:28px">🧾</span><div class="f1"><div class="bold tsm">COA — Amoxicillin Batch B2603</div><div class="txs t3">Certificate of Analysis • Cipla</div></div><button class="btn btn-sm" style="background:var(--s4);color:#fff;width:auto" onclick="toast('📥 Downloaded!')">↓</button></div>
+      <button class="btn btn-ghost mt8" onclick="toast('📤 Upload form opened!')">+ Upload Document</button>
+    </div></div>
+    <div class="bnav" style="--acc:var(--s4)"><div class="bn" onclick="go('s4-home')"><div class="bnic">🏠</div>Home</div><div class="bn" onclick="go('s4-bids')"><div class="bnic">📊</div>Bids</div><div class="bn" onclick="go('s4-po')"><div class="bnic">📄</div>PO</div><div class="bn on"><div class="bnic">🗂️</div>Docs</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SEGMENT 5: PEER NETWORK HOME
+  ═══════════════════════════════════════════ -->
+  <div class="scr" id="s5-home">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="cnt">
+      <div class="s5-hdr">
+        <div style="color:rgba(255,255,255,.7);font-size:13px">Peer Network</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:12px">MedCare Pharmacy 🤝</div>
+        <div style="background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="go('s5-alerts')">
+          <span style="font-size:20px">🚨</span><div class="f1"><div style="font-size:12px;font-weight:700;color:#fff">Fake Alert: Combiflam Batch #CPL-B3</div><div style="font-size:11px;color:rgba(255,255,255,.6)">14 confirmations • Tap to view</div></div><div style="background:var(--s5);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px">LIVE</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px">
+        <div style="background:#fff;border-radius:12px;padding:12px 8px;text-align:center;box-shadow:var(--shadow);cursor:pointer" onclick="go('s5-surplus')"><div style="font-size:22px;margin-bottom:4px">📦</div><div style="font-size:11px;font-weight:700;color:var(--text2)">Surplus Trade</div></div>
+        <div style="background:#fff;border-radius:12px;padding:12px 8px;text-align:center;box-shadow:var(--shadow);cursor:pointer" onclick="go('s5-emergency')"><div style="font-size:22px;margin-bottom:4px">🚨</div><div style="font-size:11px;font-weight:700;color:var(--text2)">Emergency</div></div>
+        <div style="background:#fff;border-radius:12px;padding:12px 8px;text-align:center;box-shadow:var(--shadow);cursor:pointer" onclick="go('s5-chat')"><div style="font-size:22px;margin-bottom:4px">💬</div><div style="font-size:11px;font-weight:700;color:var(--text2)">Community</div></div>
+      </div>
+      <div class="px16">
+        <div class="sec">Live Network Feed</div>
+        <div class="feed-card" onclick="go('s5-alerts')"><div class="ft ft-alert">🚨 Fake Alert</div><div class="bold tsm mb8">Counterfeit Combiflam spotted — Begumpet</div><div class="tsm t2 mb8">Batch #CPL-HYD-2024-B3, hologram missing. 14 businesses confirmed.</div><div class="react-row"><button class="react-btn">⚠️ Confirm (14)</button><button class="react-btn">🔁 Share</button><button class="react-btn" onclick="go('s5-chat')">💬 Discuss</button></div></div>
+        <div class="feed-card" onclick="go('s5-surplus')"><div class="ft ft-surplus">📦 Surplus Stock</div><div class="bold tsm mb8">Metformin SR 500mg — 800 strips • ₹10/strip</div><div class="tsm t2 mb8">Expiry: Aug 2026 • LifeCare Medical • 1.4 km</div><div class="react-row"><button class="react-btn" onclick="toast('📞 Contact shared!')">📞 Contact</button><button class="react-btn" onclick="go('s5-chat')">💬 Message</button></div></div>
+        <div class="feed-card" onclick="go('s5-emergency')"><div class="ft ft-req">🚨 Emergency</div><div class="bold tsm mb8">Urgent: Insulin Glargine 100U needed NOW</div><div class="tsm t2 mb8">Ramesh Medical, KPHB • Patient waiting • 3 vials min</div><div class="react-row"><button class="react-btn" style="background:var(--s4);color:#fff;border-color:var(--s4)" onclick="toast('✅ Response sent!')">✅ I Have It</button><button class="react-btn" onclick="go('s5-chat')">💬 Message</button></div></div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="bnav" style="--acc:var(--s5)"><div class="bn on"><div class="bnic">🏠</div>Feed</div><div class="bn" onclick="go('s5-surplus')"><div class="bnic">📦</div>Surplus</div><div class="bn" onclick="go('s5-emergency')"><div class="bnic">🚨</div>Emergency</div><div class="bn" onclick="go('s5-chat')"><div class="bnic">💬</div>Chat</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S5: SURPLUS -->
+  <div class="scr" id="s5-surplus">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr s5-hdr" style="padding-bottom:24px"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Expiry & Surplus</h2><p>Trade stock • Nobody loses money</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div style="background:#FEF3C7;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-size:20px">⚠️</span><div class="f1"><div style="font-size:12px;font-weight:700;color:#92400E">2 items expiring in your stock!</div><div style="font-size:11px;color:#B45309">Benadryl (18 days) • Cough Syrup (22 days)</div></div><button class="btn btn-sm btn-amber" style="background:var(--s1);color:#fff;font-size:11px" onclick="toast('📤 Listed!')">List Now</button></div>
+      <div class="sec">Available Near You</div>
+      <div class="surplus-card">
+        <div class="rsb mb8"><div><div class="bold">Metformin SR 500mg</div><div class="txs t3 mono">800 strips • Exp Aug 2026</div></div><div class="tag s-red" style="background:#FEE8EC;color:var(--s5)">18 days left</div></div>
+        <div class="rsb mb8"><div><div style="font-size:18px;font-weight:800;color:var(--s5)">₹10<span style="font-size:11px;font-weight:400;color:var(--text3)">/strip</span></div><div class="txs t3">MRP ₹18 • Save 44%</div></div><div class="tsm t2 bold">LifeCare Medical • 1.4km</div></div>
+        <div class="stkbar"><div class="stkfill stk-low" style="width:18%"></div></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm btn-ghost" style="flex:1">💬 Message</button><button class="btn btn-sm" style="flex:1;background:var(--s5);color:#fff" onclick="toast('✅ Interest sent!')">I Want This</button></div>
+      </div>
+      <div class="surplus-card">
+        <div class="rsb mb8"><div><div class="bold">Pantoprazole 40mg</div><div class="txs t3 mono">1,200 strips • Exp Sep 2026</div></div><div class="tag s-warn">32 days left</div></div>
+        <div class="rsb mb8"><div><div style="font-size:18px;font-weight:800;color:var(--s5)">₹14<span style="font-size:11px;font-weight:400;color:var(--text3)">/strip</span></div><div class="txs t3">MRP ₹24 • Save 42%</div></div><div class="tsm t2 bold">Nandini Pharma • 2.9km</div></div>
+        <div class="stkbar"><div class="stkfill stk-med" style="width:32%"></div></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm btn-ghost" style="flex:1">💬 Message</button><button class="btn btn-sm" style="flex:1;background:var(--s5);color:#fff" onclick="toast('✅ Interest sent!')">I Want This</button></div>
+      </div>
+      <button class="btn" style="background:var(--s5);color:#fff;margin-top:4px" onclick="toast('📤 Listing form opened!')">+ List My Surplus Stock</button>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav" style="--acc:var(--s5)"><div class="bn" onclick="go('s5-home')"><div class="bnic">🏠</div>Feed</div><div class="bn on"><div class="bnic">📦</div>Surplus</div><div class="bn" onclick="go('s5-emergency')"><div class="bnic">🚨</div>Emergency</div><div class="bn" onclick="go('s5-chat')"><div class="bnic">💬</div>Chat</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S5: EMERGENCY -->
+  <div class="scr" id="s5-emergency">
+    <div class="sbar" style="background:var(--s5);color:#fff"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr s5-hdr" style="padding-bottom:24px"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Emergency Stock</h2><p>Respond in minutes • Community saves</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="card mb12">
+        <div class="bold tsm mb12">🚨 Post Emergency Request</div>
+        <input class="inp" placeholder="Drug / Product Name" style="--acc:var(--s5)">
+        <input class="inp" placeholder="Quantity needed" style="--acc:var(--s5)">
+        <button class="btn" style="background:var(--s5);color:#fff" onclick="toast('🚨 Broadcast to 48 businesses!')">Broadcast to Network</button>
+      </div>
+      <div class="sec">Active Requests Near You</div>
+      <div style="background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);border-left:4px solid var(--s5)">
+        <div class="rsb mb8"><div><div class="bold tsm">Insulin Glargine 100U</div><div class="txs t3">Ramesh Medical, KPHB • 1.8 km</div></div><div style="background:#FEE8EC;color:var(--s5);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace">⏱ 5 min</div></div>
+        <div class="tsm t2 mb8">Needs 3 vials min • Patient waiting • MRP+</div>
+        <div class="row g8 mb10"><div class="tag s-red" style="background:#FEE8EC;color:var(--s5)">🔴 Immediate</div><div class="tag" style="background:var(--bg);color:var(--text2)">0 responses</div></div>
+        <button class="btn" style="background:var(--s4);color:#fff;padding:10px" onclick="toast('✅ Response sent to Ramesh Medical!')">✅ I Have This — Respond</button>
+      </div>
+      <div style="background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);border-left:4px solid var(--s4)">
+        <div class="rsb mb8"><div><div class="bold tsm">Warfarin 5mg Tablets</div><div class="txs t3">Sai Medical, Ameerpet • 3.2 km</div></div><div style="background:#FEE8EC;color:var(--s5);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace">⏱ 18 min</div></div>
+        <div class="tsm t2 mb8">2 strips • Customer at counter</div>
+        <div class="row g8 mb10"><div class="tag s-warn">🟡 2hrs</div><div class="tag s-ok">3 responses</div></div>
+        <button style="width:100%;padding:10px;border-radius:10px;background:var(--text3);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:not-allowed">✓ Already Responded</button>
+      </div>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav" style="--acc:var(--s5)"><div class="bn" onclick="go('s5-home')"><div class="bnic">🏠</div>Feed</div><div class="bn" onclick="go('s5-surplus')"><div class="bnic">📦</div>Surplus</div><div class="bn on"><div class="bnic">🚨</div>Emergency</div><div class="bn" onclick="go('s5-chat')"><div class="bnic">💬</div>Chat</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <!-- S5: CHAT -->
+  <div class="scr" id="s5-chat">
+    <div class="sbar sbar-dark"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div style="background:var(--ink);padding:52px 16px 14px;display:flex;align-items:center;gap:10px">
+      <button class="back" style="position:static;transform:none;background:rgba(255,255,255,.1)" onclick="goBack()">←</button>
+      <div style="width:36px;height:36px;border-radius:10px;background:var(--s5);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📢</div>
+      <div class="f1"><div style="color:#fff;font-size:14px;font-weight:700">Hyderabad Pharma Network</div><div style="color:rgba(255,255,255,.4);font-size:11px">142 verified businesses • Encrypted</div></div>
+    </div>
+    <div style="flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto" id="chatbox">
+      <div style="text-align:center;font-size:11px;color:var(--text3);background:var(--border);border-radius:20px;padding:3px 12px;align-self:center">Today, 9:15 AM</div>
+      <div class="msg"><div class="av" style="width:30px;height:30px;font-size:14px;background:linear-gradient(135deg,var(--s5),#FB7185);flex-shrink:0">🏪</div><div><div class="mtime">Srinivas Pharmacy</div><div class="bubble" style="background:#FEE8EC;border:1px solid var(--s5)">🚨 <strong>FAKE ALERT</strong> — Combiflam Batch #CPL-HYD-2024-B3, hologram missing. Begumpet supplier. Do not accept!</div></div></div>
+      <div class="msg"><div class="av" style="width:30px;height:30px;font-size:14px;background:linear-gradient(135deg,var(--s4),#34D399);flex-shrink:0">💊</div><div><div class="mtime">LifeCare Medical</div><div class="bubble">Same batch came last week. We rejected it! Good catch ⚠️</div></div></div>
+      <div class="msg msg-r"><div class="av" style="width:30px;height:30px;font-size:14px;background:linear-gradient(135deg,var(--s5),var(--s3));flex-shrink:0">👤</div><div><div class="mtime" style="text-align:right">You</div><div class="bubble">Checking our stock now. Haven't received from that supplier.</div></div></div>
+      <div class="msg"><div class="av" style="width:30px;height:30px;font-size:14px;background:linear-gradient(135deg,var(--s2),#1D4ED8);flex-shrink:0">🔬</div><div><div class="mtime">Apollo Medical</div><div class="bubble">Anyone have Insulin Glargine? Ramesh is still waiting — urgent 🙏</div></div></div>
+      <div class="msg msg-r"><div class="av" style="width:30px;height:30px;font-size:14px;background:linear-gradient(135deg,var(--s5),var(--s3));flex-shrink:0">👤</div><div><div class="mtime" style="text-align:right">You</div><div class="bubble">We have 4 vials! Ramesh DM me 📞</div></div></div>
+    </div>
+    <div style="padding:10px 14px 14px;background:#fff;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center">
+      <input class="cinp" placeholder="Message..." id="ci" style="--acc:var(--s5)">
+      <button class="sendbtn" style="background:var(--s5)" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <!-- S5: ALERTS -->
+  <div class="scr" id="s5-alerts">
+    <div class="sbar" style="background:var(--s5);color:#fff"><span class="st">9:41</span><div>📶 🔋</div></div>
+    <div class="ghdr s5-hdr" style="padding-bottom:24px"><button class="back" onclick="goBack()">←</button><div class="hpad"><h2>Fake Product Alerts</h2><p>City-wide verified alerts</p></div></div>
+    <div class="cnt"><div class="p16">
+      <div class="card mb12" style="border:2px solid var(--s5)">
+        <div style="background:#FEE8EC;color:var(--s5);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;display:inline-flex;margin-bottom:10px">🚨 CRITICAL</div>
+        <div class="bold tsm mb8">Counterfeit Combiflam 400mg</div>
+        <div class="tsm t2 mb8">Hologram missing. Tablet color off. 14 businesses confirmed. Supplier: Raju Medical, Begumpet</div>
+        <div style="background:#FFF5F5;border-radius:10px;padding:10px;margin-bottom:10px">
+          <div class="txs bold mb8" style="color:var(--s5)">Batch Details</div>
+          <div class="tsm t2">Batch: <span class="mono bold" style="color:var(--text)">CPL-HYD-2024-B3</span></div>
+          <div class="tsm t2">CDSCO Ref: <span class="mono bold" style="color:var(--text)">CDSCO-HYD-2026-0421</span></div>
+        </div>
+        <div class="row g8"><button class="btn btn-sm" style="flex:1;background:var(--s5);color:#fff" onclick="toast('⚠️ Shared to your network!')">Share Alert</button><button class="btn btn-sm btn-ghost" style="flex:1" onclick="toast('✅ Confirmed!')">Confirm Sighting</button></div>
+      </div>
+      <div class="sec">Report Fake Product</div>
+      <div style="background:#FFF5F5;border-radius:12px;padding:14px;border:1.5px solid #FECACA">
+        <input class="inp" placeholder="Product Name & Brand" style="--acc:var(--s5)">
+        <input class="inp" placeholder="Batch Number" style="--acc:var(--s5)">
+        <div style="border:2px dashed #FECACA;border-radius:10px;padding:12px;text-align:center;margin-bottom:12px;color:var(--s5);font-size:13px;cursor:pointer">📸 Upload Photo Evidence</div>
+        <button class="btn" style="background:var(--s5);color:#fff" onclick="toast('🚨 Alert broadcast to 142 businesses!')">Broadcast City Alert</button>
+      </div>
+    </div><div style="height:16px"></div></div>
+    <div class="bnav" style="--acc:var(--s5)"><div class="bn" onclick="go('s5-home')"><div class="bnic">🏠</div>Feed</div><div class="bn" onclick="go('s5-surplus')"><div class="bnic">📦</div>Surplus</div><div class="bn" onclick="go('s5-emergency')"><div class="bnic">🚨</div>Emergency</div><div class="bn" onclick="go('s5-chat')"><div class="bnic">💬</div>Chat</div><div class="bn" onclick="go('rolesel')"><div class="bnic">🔄</div>Switch</div></div>
+  </div>
+
+  <div class="toast" id="toast">✓ Done</div>
+  </div>
+</div>
+
+<script>
+/* ─── segment colors ─── */
+const SEGS = {
+  1:{acc:'#F59E0B',accl:'#FEF3C7',accd:'#92400E',home:'s1-home'},
+  2:{acc:'#3B82F6',accl:'#DBEAFE',accd:'#1E40AF',home:'s2-home'},
+  3:{acc:'#8B5CF6',accl:'#EDE9FF',accd:'#5B21B6',home:'s3-home'},
+  4:{acc:'#10B981',accl:'#D1FAE5',accd:'#065F46',home:'s4-home'},
+  5:{acc:'#F43F5E',accl:'#FEE8EC',accd:'#BE123C',home:'s5-home'},
+};
+
+/* ─── screen engine ─── */
+let cur='splash', prev=null, isBack=false;
+function go(id){
+  if(id===cur)return;
+  const from=document.getElementById(cur);
+  const to=document.getElementById(id);
+  if(!to)return;
+  from.classList.remove('on');
+  to.classList.remove('back');
+  if(isBack)to.classList.add('back');
+  prev=cur; cur=id; isBack=false;
+  to.classList.add('on');
+  const c=to.querySelector('.cnt');
+  if(c)c.scrollTop=0;
+}
+function goBack(){if(prev){isBack=true;go(prev);}}
+
+/* ─── segment setter ─── */
+function setSegment(n){
+  const s=SEGS[n];
+  const r=document.documentElement;
+  r.style.setProperty('--acc',s.acc);
+  r.style.setProperty('--accl',s.accl);
+  r.style.setProperty('--accd',s.accd);
+  go(s.home);
+}
+
+/* ─── login steps ─── */
+function showLs(n){
+  [1,2,3].forEach(i=>{
+    const e=document.getElementById('ls'+i);
+    if(e)e.style.display=i===n?'block':'none';
+  });
+}
+
+/* ─── qty ─── */
+function chQty(btn,d){
+  const v=btn.parentElement.querySelector('.qv');
+  let n=parseInt(v.textContent)+d;
+  if(n<1)n=1;
+  v.textContent=n;
+}
+function updateCart(){}
+
+/* ─── pill toggle ─── */
+function togglePill(el){
+  el.closest('.pills').querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+}
+
+/* ─── payment select ─── */
+function selPay(el){
+  document.querySelectorAll('.pmth').forEach(m=>{m.classList.remove('on');});
+  el.classList.add('on');
+}
+
+/* ─── chat send ─── */
+function sendMsg(){
+  const inp=document.getElementById('ci');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  const box=document.getElementById('chatbox');
+  const el=document.createElement('div');
+  el.className='msg msg-r';
+  el.innerHTML=`<div class="av" style="width:30px;height:30px;font-size:14px;background:linear-gradient(135deg,var(--s5),var(--s3));flex-shrink:0">👤</div><div><div class="mtime" style="text-align:right">You</div><div class="bubble">${txt}</div></div>`;
+  box.appendChild(el);
+  inp.value='';
+  box.scrollTop=box.scrollHeight;
+}
+
+/* ─── slot select ─── */
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('slot')&&!e.target.classList.contains('taken')){
+    e.target.closest('.slot-grid').querySelectorAll('.slot').forEach(s=>s.classList.remove('on'));
+    e.target.classList.add('on');
+  }
+});
+
+/* ─── toast ─── */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
